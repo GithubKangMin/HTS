@@ -1,0 +1,53 @@
+spring:
+  application:
+    name: koreainvesthts-backend
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://localhost:5432/koreainvesthts}
+    username: ${DB_USER:koreainvesthts}
+    password: ${DB_PASSWORD:koreainvesthts}
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate
+    properties:
+      hibernate:
+        format_sql: true
+  flyway:
+    enabled: true
+    locations: classpath:db/migration
+
+server:
+  port: ${SERVER_PORT:8080}
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics
+
+kis:
+  live-base-url: ${KIS_LIVE_BASE_URL:https://openapi.koreainvestment.com:9443}
+  mock-base-url: ${KIS_MOCK_BASE_URL:https://openapivts.koreainvestment.com:29443}
+  trading:
+    account-no: ${KIS_TRADING_ACCOUNT_NO:}
+    account-product-code: ${KIS_TRADING_ACCOUNT_PRODUCT_CODE:01}
+    overseas-balance-targets: ${KIS_TRADING_OVERSEAS_BALANCE_TARGETS:NASD:USD,SEHK:HKD,SHAA:CNY,SZAA:CNY,TKSE:JPY,HASE:VND,VNSE:VND}
+    hts-id: ${KIS_TRADING_HTS_ID:}
+  realtime:
+    market-poll-ms: ${KIS_REALTIME_MARKET_POLL_MS:1200}
+    order-poll-ms: ${KIS_REALTIME_ORDER_POLL_MS:1800}
+    condition-poll-ms: ${KIS_REALTIME_CONDITION_POLL_MS:3500}
+
+alert:
+  telegram:
+    enabled: ${ALERT_TELEGRAM_ENABLED:false}
+    bot-token: ${ALERT_TELEGRAM_BOT_TOKEN:}
+    chat-id: ${ALERT_TELEGRAM_CHAT_ID:}
+  discord:
+    enabled: ${ALERT_DISCORD_ENABLED:false}
+    webhook-url: ${ALERT_DISCORD_WEBHOOK_URL:}
+
+logging:
+  level:
+    root: INFO
+    com.stockhts.backend: INFO

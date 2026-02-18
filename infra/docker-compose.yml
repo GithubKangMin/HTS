@@ -1,0 +1,65 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: koreainvesthts-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${DB_NAME:-koreainvesthts}
+      POSTGRES_USER: ${DB_USER:-koreainvesthts}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:-koreainvesthts}
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+
+  redis:
+    image: redis:7-alpine
+    container_name: koreainvesthts-redis
+    restart: unless-stopped
+    ports:
+      - "6379:6379"
+
+  backend:
+    build:
+      context: ../backend
+      dockerfile: Dockerfile
+    container_name: koreainvesthts-backend
+    restart: unless-stopped
+    environment:
+      DB_URL: jdbc:postgresql://postgres:5432/${DB_NAME:-koreainvesthts}
+      DB_USER: ${DB_USER:-koreainvesthts}
+      DB_PASSWORD: ${DB_PASSWORD:-koreainvesthts}
+      KIS_TRADING_ACCOUNT_NO: ${KIS_TRADING_ACCOUNT_NO:-}
+      KIS_TRADING_ACCOUNT_PRODUCT_CODE: ${KIS_TRADING_ACCOUNT_PRODUCT_CODE:-01}
+      KIS_TRADING_OVERSEAS_BALANCE_TARGETS: ${KIS_TRADING_OVERSEAS_BALANCE_TARGETS:-NASD:USD,SEHK:HKD,SHAA:CNY,SZAA:CNY,TKSE:JPY,HASE:VND,VNSE:VND}
+      KIS_TRADING_HTS_ID: ${KIS_TRADING_HTS_ID:-}
+      KIS_REALTIME_MARKET_POLL_MS: ${KIS_REALTIME_MARKET_POLL_MS:-1200}
+      KIS_REALTIME_ORDER_POLL_MS: ${KIS_REALTIME_ORDER_POLL_MS:-1800}
+      KIS_REALTIME_CONDITION_POLL_MS: ${KIS_REALTIME_CONDITION_POLL_MS:-3500}
+      ALERT_TELEGRAM_ENABLED: ${ALERT_TELEGRAM_ENABLED:-false}
+      ALERT_TELEGRAM_BOT_TOKEN: ${ALERT_TELEGRAM_BOT_TOKEN:-}
+      ALERT_TELEGRAM_CHAT_ID: ${ALERT_TELEGRAM_CHAT_ID:-}
+      ALERT_DISCORD_ENABLED: ${ALERT_DISCORD_ENABLED:-false}
+      ALERT_DISCORD_WEBHOOK_URL: ${ALERT_DISCORD_WEBHOOK_URL:-}
+    depends_on:
+      - postgres
+      - redis
+    ports:
+      - "8080:8080"
+
+  frontend:
+    build:
+      context: ../frontend
+      dockerfile: Dockerfile
+    container_name: koreainvesthts-frontend
+    restart: unless-stopped
+    environment:
+      VITE_API_BASE: http://localhost:8080
+      VITE_WS_BASE: ws://localhost:8080
+    depends_on:
+      - backend
+    ports:
+      - "5173:5173"
+
+volumes:
+  postgres_data:
